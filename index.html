@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Camisetas — Shard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --pitch:   #081c10;
+      --grass:   #0f3320;
+      --bright:  #22c55e;
+      --lime:    #86efac;
+      --white:   #f1f5f0;
+      --carbon:  #050d07;
+      --yellow:  #fbbf24;
+      --red:     #ef4444;
+      --gray:    #6b8577;
+      --border:  rgba(34,197,94,0.14);
+      --surface: rgba(255,255,255,0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--pitch);
+      background-image:
+        repeating-linear-gradient(0deg,   transparent, transparent 79px, rgba(255,255,255,0.028) 79px, rgba(255,255,255,0.028) 80px),
+        repeating-linear-gradient(90deg,  transparent, transparent 79px, rgba(255,255,255,0.028) 79px, rgba(255,255,255,0.028) 80px);
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 16px 80px;
+    }
+
+    /* ── HEADER ─────────────────────────────── */
+    .header {
+      padding: 36px 0 28px;
+      text-align: center;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34,197,94,0.15);
+      border: 1px solid rgba(34,197,94,0.35);
+      color: var(--bright);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 40px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      letter-spacing: 3px;
+      line-height: 0.95;
+      color: var(--white);
+    }
+    .header h1 em {
+      font-style: normal;
+      color: var(--bright);
+    }
+    .header-sub {
+      color: var(--gray);
+      font-size: 12px;
+      margin-top: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── CARD ───────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--bright), transparent);
+      opacity: 0.4;
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: var(--bright);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 30px; height: 30px;
+      background: rgba(34,197,94,0.15);
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ── INPUTS ─────────────────────────────── */
+    .input-group { margin-bottom: 13px; }
+    .input-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 7px;
+      display: block;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 11px;
+      padding: 0 14px;
+      transition: border-color .2s;
+    }
+    .input-wrap:focus-within { border-color: rgba(34,197,94,0.55); }
+    .input-prefix {
+      color: var(--bright);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    .input-wrap input {
+      flex: 1;
+      background: transparent;
+      border: none; outline: none;
+      color: var(--white);
+      font-size: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      padding: 13px 0;
+    }
+    .input-wrap input::placeholder { color: rgba(255,255,255,0.18); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* ── RESULTS BLOCK ──────────────────────── */
+    .result-total {
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.28);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .result-total-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .result-total-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      letter-spacing: 1px;
+      color: var(--bright);
+    }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+    .stat-label { font-size: 13px; color: var(--gray); }
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    /* ── SEMÁFORO ───────────────────────────── */
+    .semaforo { display: flex; gap: 8px; margin-top: 16px; }
+    .sem-item {
+      flex: 1;
+      border-radius: 11px;
+      padding: 12px 6px;
+      text-align: center;
+      border: 2px solid transparent;
+      opacity: .28;
+      transition: opacity .35s, box-shadow .35s, border-color .35s;
+    }
+    .sem-item.active { opacity: 1; }
+    .sem-item.s-red   { background: rgba(239,68,68,.08);  border-color: rgba(239,68,68,.25); }
+    .sem-item.s-red.active   { border-color: #ef4444; box-shadow: 0 0 18px rgba(239,68,68,.35); }
+    .sem-item.s-amber { background: rgba(251,191,36,.08); border-color: rgba(251,191,36,.25); }
+    .sem-item.s-amber.active { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251,191,36,.35); }
+    .sem-item.s-green { background: rgba(34,197,94,.08);  border-color: rgba(34,197,94,.25); }
+    .sem-item.s-green.active { border-color: #22c55e; box-shadow: 0 0 18px rgba(34,197,94,.35); }
+    .sem-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      margin: 0 auto 7px;
+    }
+    .s-red .sem-dot   { background: #ef4444; }
+    .s-amber .sem-dot { background: #fbbf24; }
+    .s-green .sem-dot { background: #22c55e; }
+    .sem-name { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+    .sem-range { font-size: 9px; color: var(--gray); margin-top: 3px; }
+
+    /* ── PROMO ──────────────────────────────── */
+    .tab-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--gray);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .3px;
+    }
+    .tab-btn.active {
+      background: var(--bright);
+      color: var(--carbon);
+      border-color: var(--bright);
+    }
+
+    .promo-box {
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .promo-box.ok   { background: rgba(34,197,94,.1);  border: 1px solid rgba(34,197,94,.4); }
+    .promo-box.bad  { background: rgba(239,68,68,.1);  border: 1px solid rgba(239,68,68,.4); }
+    .promo-box.meh  { background: rgba(148,163,132,.1); border: 1px solid rgba(148,163,132,.25); }
+    .promo-emoji { font-size: 30px; margin-bottom: 8px; }
+    .promo-verdict {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+    .promo-detail { font-size: 12px; color: var(--gray); margin-top: 6px; line-height: 1.6; }
+    .promo-detail strong { color: var(--white); }
+
+    .hint {
+      font-size: 12px;
+      color: rgba(107,133,119,.7);
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+
+    /* ── MARGIN TABLE ───────────────────────── */
+    .mtable { width: 100%; border-collapse: collapse; }
+    .mtable th {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      color: var(--gray);
+      text-align: left;
+      padding: 0 0 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mtable td {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    .mtable tr:last-child td { border-bottom: none; }
+    .mbadge {
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      width: 46px; height: 24px;
+      border-radius: 5px;
+      font-size: 11px; font-weight: 700;
+    }
+    .mb-20 { background: rgba(251,191,36,.18); color: #fbbf24; }
+    .mb-30 { background: rgba(34,197,94,.15);  color: #86efac; }
+    .mb-40 { background: rgba(34,197,94,.25);  color: #4ade80; }
+    .mb-50 { background: rgba(34,197,94,.35);  color: #22c55e; }
+    .price-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 19px; letter-spacing: 1px;
+    }
+    .gan-20 { color: #fbbf24; font-size: 13px; font-weight: 600; }
+    .gan-30 { color: #86efac; font-size: 13px; font-weight: 600; }
+    .gan-40 { color: #4ade80; font-size: 13px; font-weight: 600; }
+    .gan-50 { color: #22c55e; font-size: 13px; font-weight: 600; }
+
+    /* ── TIP ────────────────────────────────── */
+    .tip {
+      background: rgba(34,197,94,.07);
+      border-left: 3px solid var(--bright);
+      border-radius: 0 9px 9px 0;
+      padding: 11px 14px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--lime);
+      line-height: 1.55;
+    }
+
+    /* ── FOOTER ─────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 28px 0 0;
+      font-size: 11px;
+      color: rgba(107,133,119,.5);
+      letter-spacing: .8px;
+    }
+    .footer strong { color: var(--bright); }
+
+    /* ── ANIM ───────────────────────────────── */
+    .fadein { animation: fadein .3s ease both; }
+    @keyframes fadein {
+      from { opacity:0; transform: translateY(5px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+const CLP = n => n == null ? '—' : new Intl.NumberFormat('es-CL', {
+  style: 'currency', currency: 'CLP',
+  minimumFractionDigits: 0, maximumFractionDigits: 0
+}).format(n);
+
+function Field({ label, value, onChange, suffix }) {
+  return (
+    <div className="input-group">
+      <label className="input-label">{label}</label>
+      <div className="input-wrap">
+        {!suffix && <span className="input-prefix">$</span>}
+        <input
+          type="number"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder="0"
+          min="0"
+        />
+        {suffix && <span className="input-prefix">{suffix}</span>}
+      </div>
+    </div>
+  );
+}
+
+function Semaforo({ margen }) {
+  const estado =
+    margen == null ? null
+    : margen < 15  ? 'red'
+    : margen < 30  ? 'amber'
+    : 'green';
+
+  return (
+    <div className="semaforo">
+      {[
+        { cls: 's-red',   name: 'Riesgo',    range: '< 15%',   key: 'red'   },
+        { cls: 's-amber', name: 'Ajustado',  range: '15–30%',  key: 'amber' },
+        { cls: 's-green', name: 'Saludable', range: '> 30%',   key: 'green' },
+      ].map(s => (
+        <div key={s.key} className={`sem-item ${s.cls}${estado === s.key ? ' active' : ''}`}>
+          <div className="sem-dot" />
+          <div className="sem-name">{s.name}</div>
+          <div className="sem-range">{s.range}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [compra,    setCompra]    = useState('');
+  const [traslado,  setTraslado]  = useState('');
+  const [packaging, setPackaging] = useState('');
+  const [otros,     setOtros]     = useState('');
+  const [venta,     setVenta]     = useState('');
+  const [promoTipo, setPromoTipo] = useState('descuento');
+  const [descPct,   setDescPct]   = useState('');
+
+  const costoTotal = useMemo(() => {
+    return (parseFloat(compra)||0)
+         + (parseFloat(traslado)||0)
+         + (parseFloat(packaging)||0)
+         + (parseFloat(otros)||0);
+  }, [compra, traslado, packaging, otros]);
+
+  const precio    = parseFloat(venta) || 0;
+  const hasCosto  = costoTotal > 0;
+  const hasVenta  = precio > 0 && hasCosto;
+
+  const gananciaUnit = hasVenta ? precio - costoTotal : null;
+  const margenPct    = hasVenta ? (gananciaUnit / precio) * 100 : null;
+  const precioMin    = hasCosto ? Math.ceil(costoTotal / (1 - 0.15)) : null;
+
+  const promoCalc = useMemo(() => {
+    if (!hasVenta) return null;
+    if (promoTipo === 'descuento') {
+      const pct = parseFloat(descPct) || 0;
+      if (!pct) return null;
+      const pFinal   = precio * (1 - pct / 100);
+      const ganancia = pFinal - costoTotal;
+      const margen   = (ganancia / pFinal) * 100;
+      return { tipo: 'descuento', pct, pFinal, ganancia, margen };
+    } else {
+      const ingreso  = precio;
+      const costo2   = costoTotal * 2;
+      const ganancia = ingreso - costo2;
+      const margen   = (ganancia / ingreso) * 100;
+      return { tipo: '2x1', ingreso, costo2, ganancia, margen };
+    }
+  }, [promoTipo, descPct, precio, costoTotal, hasVenta]);
+
+  const marginRows = [20, 30, 40, 50].map(m => {
+    if (!hasCosto) return { m, price: null, ganancia: null };
+    const price    = Math.ceil(costoTotal / (1 - m / 100));
+    const ganancia = price - costoTotal;
+    return { m, price, ganancia };
+  });
+
+  const margenColor =
+    margenPct == null ? 'var(--gray)'
+    : margenPct < 15  ? '#ef4444'
+    : margenPct < 30  ? '#fbbf24'
+    : '#22c55e';
+
+  const promoClass =
+    !promoCalc ? ''
+    : promoCalc.ganancia > 0  ? 'ok'
+    : promoCalc.ganancia === 0 ? 'meh'
+    : 'bad';
+
+  return (
+    <div>
+      {/* HEADER */}
+      <div className="header">
+        <div className="header-badge">⚽ Shard Tools</div>
+        <h1>CALCULA<em>DOR</em><br/>CAMISETAS</h1>
+        <p className="header-sub">Costos · Margen · Precios · Promos</p>
+      </div>
+
+      {/* COSTOS */}
+      <div className="card">
+        <div className="card-title">
+          <div className="card-icon">💰</div>
+          INGRESA TUS COSTOS
+        </div>
+        <Field label="Precio de compra"    value={compra}    onChange={setCompra}    />
+        <Field label="Traslado / flete"    value={traslado}  onChange={setTraslado}  />
+        <Field label="Packaging / embalaje" value={packaging} onChange={setPackaging} />
+        <Field label="Otros costos"        value={otros}     onChange={setOtros}     />
+
+        {hasCosto && (
+          <div className="result-total fadein">
+            <span className="result-total-label">Costo total / unidad</span>
+            <span className="result-total-value">{CLP(costoTotal)}</span>
+          </div>
+        )}
+      </div>
+
+      {/* PRECIO DE VENTA */}
+      <div className="card">
+        <div className="card-title">
+          <div className="card-icon">📊</div>
+          PRECIO DE VENTA
+        </div>
+        <Field label="¿A cuánto la vendes?" value={venta} onChange={setVenta} />
+
+        {hasCosto && precioMin && !hasVenta && (
+          <div className="tip fadein">
+            Precio mínimo sugerido (15% margen): <strong style={{color:'#22c55e'}}>{CLP(precioMin)}</strong>
+          </div>
+        )}
+
+        {hasVenta && (
+          <div className="fadein">
+            {hasCosto && precioMin && (
+              <div className="tip" style={{marginBottom:'14px'}}>
+                Precio mínimo recomendado: <strong style={{color:'#22c55e'}}>{CLP(precioMin)}</strong>
+              </div>
+            )}
+            <div className="divider" />
+
+            <div className="stat-row">
+              <span className="stat-label">Ganancia por unidad</span>
+              <span className="stat-value" style={{color: gananciaUnit >= 0 ? '#22c55e' : '#ef4444'}}>
+                {CLP(gananciaUnit)}
+              </span>
+            </div>
+
+            <div className="stat-row">
+              <span className="stat-label">Margen sobre venta</span>
+              <span className="stat-value" style={{color: margenColor, fontSize:'28px'}}>
+                {margenPct?.toFixed(1)}%
+              </span>
+            </div>
+
+            <Semaforo margen={margenPct} />
+          </div>
+        )}
+
+        {!venta && hasCosto && (
+          <p className="hint">Ingresa tu precio de venta para ver el análisis</p>
+        )}
+      </div>
+
+      {/* SIMULADOR PROMOS */}
+      <div className="card">
+        <div className="card-title">
+          <div className="card-icon">🏷️</div>
+          SIMULADOR DE PROMOS
+        </div>
+
+        <div className="tab-row">
+          <button
+            className={`tab-btn${promoTipo === 'descuento' ? ' active' : ''}`}
+            onClick={() => setPromoTipo('descuento')}
+          >% Descuento</button>
+          <button
+            className={`tab-btn${promoTipo === '2x1' ? ' active' : ''}`}
+            onClick={() => setPromoTipo('2x1')}
+          >2 x 1</button>
+        </div>
+
+        {promoTipo === 'descuento' && (
+          <Field label="¿Cuánto % de descuento?" value={descPct} onChange={setDescPct} suffix="%" />
+        )}
+
+        {promoTipo === '2x1' && (
+          <p style={{fontSize:'12px',color:'var(--gray)',marginBottom:'8px',lineHeight:1.5}}>
+            Vendes 2 camisetas al precio de 1. ¿Te conviene?
+          </p>
+        )}
+
+        {!hasVenta && (
+          <p className="hint">Completa costos y precio de venta primero</p>
+        )}
+
+        {promoCalc && (
+          <div className={`promo-box ${promoClass} fadein`}>
+            <div className="promo-emoji">
+              {promoCalc.ganancia > 0 ? '✅' : promoCalc.ganancia === 0 ? '😐' : '❌'}
+            </div>
+            <div className="promo-verdict" style={{
+              color: promoCalc.ganancia > 0 ? '#22c55e' : promoCalc.ganancia === 0 ? '#94a3b8' : '#ef4444'
+            }}>
+              {promoCalc.ganancia > 0 ? 'TE CONVIENE' : promoCalc.ganancia === 0 ? 'PUNTO DE EQUILIBRIO' : '¡PIERDES PLATA!'}
+            </div>
+
+            {promoCalc.tipo === 'descuento' && (
+              <div className="promo-detail">
+                Precio con {promoCalc.pct}% desc → <strong>{CLP(Math.round(promoCalc.pFinal))}</strong><br/>
+                Ganancia: <strong style={{color: promoCalc.ganancia >= 0 ? '#22c55e' : '#ef4444'}}>
+                  {CLP(Math.round(promoCalc.ganancia))}
+                </strong>{' '}
+                ({promoCalc.margen.toFixed(1)}% margen)
+              </div>
+            )}
+
+            {promoCalc.tipo === '2x1' && (
+              <div className="promo-detail">
+                Ingreso: <strong>{CLP(promoCalc.ingreso)}</strong> —
+                Costo total: <strong>{CLP(promoCalc.costo2)}</strong><br/>
+                Resultado por par: <strong style={{color: promoCalc.ganancia >= 0 ? '#22c55e' : '#ef4444'}}>
+                  {CLP(promoCalc.ganancia)}
+                </strong>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* TABLA MÁRGENES */}
+      <div className="card">
+        <div className="card-title">
+          <div className="card-icon">📋</div>
+          TABLA DE PRECIOS SUGERIDOS
+        </div>
+
+        {!hasCosto ? (
+          <p className="hint">Ingresa tus costos para ver los precios sugeridos</p>
+        ) : (
+          <table className="mtable">
+            <thead>
+              <tr>
+                <th>Margen</th>
+                <th>Precio sugerido</th>
+                <th>Ganas</th>
+              </tr>
+            </thead>
+            <tbody>
+              {marginRows.map(({m, price, ganancia}) => (
+                <tr key={m}>
+                  <td><span className={`mbadge mb-${m}`}>{m}%</span></td>
+                  <td><span className="price-num">{CLP(price)}</span></td>
+                  <td><span className={`gan-${m}`}>{CLP(ganancia)}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {hasCosto && (
+          <div className="tip">
+            Con 30%+ de margen tienes colchón para gastos imprevistos, meses lentos y descuentos ocasionales sin perder plata.
+          </div>
+        )}
+      </div>
+
+      <div className="footer">
+        Hecho por <strong>Shard</strong> · Tecnología para tu emprendimiento
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
